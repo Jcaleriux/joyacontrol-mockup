@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JoyaControl – Prototipo</title>
+<style>
+:root{
+  --navy:#1F3A5F; --navy2:#2C4F7C; --gold:#C9A227; --gold-soft:#FBF3DC;
+  --bg:#F4F6F9; --card:#FFFFFF; --ink:#1B2430; --muted:#5E6B7A; --line:#DDE3EA;
+  --ok:#2E7D32; --ok-soft:#E6F4E7; --warn:#B26A00; --warn-soft:#FFF2D9;
+  --bad:#B3261E; --bad-soft:#FDE4E1; --info:#0B5CAD; --info-soft:#E3EEFA;
+  --gray-soft:#ECEFF3;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select{font:inherit}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.side{background:var(--navy);color:#fff;display:flex;flex-direction:column}
+.brand{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand b{font-size:19px;letter-spacing:.3px}.brand b span{color:var(--gold)}
+.brand small{display:block;color:#B8C6D8;font-size:11.5px;margin-top:2px}
+.nav{padding:10px 8px;flex:1}
+.nav a{display:flex;align-items:center;gap:10px;color:#D8E1EC;text-decoration:none;padding:10px 12px;border-radius:8px;margin-bottom:2px}
+.nav a:hover{background:rgba(255,255,255,.08)}
+.nav a.on{background:#fff;color:var(--navy);font-weight:600}
+.nav .ico{width:18px;text-align:center}
+.nav .sec{font-size:11px;text-transform:uppercase;color:#8FA3BC;margin:14px 12px 6px;letter-spacing:.6px}
+.side .foot{padding:12px 16px;font-size:11.5px;color:#9FB1C7;border-top:1px solid rgba(255,255,255,.12)}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.top h1{font-size:18px;margin:0}
+.who{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--gold-soft);color:var(--navy);display:grid;place-items:center;font-weight:700}
+.role{font-size:11.5px;padding:3px 9px;border-radius:12px;background:var(--info-soft);color:var(--info);font-weight:600}
+.role.own{background:var(--gold-soft);color:#7A5B00}
+.content{padding:22px 24px 40px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kpi{flex:1;min-width:180px}
+.kpi .n{font-size:28px;font-weight:700;margin-top:4px}
+.kpi .l{color:var(--muted);font-size:12.5px}
+.kpi.warn .n{color:var(--warn)}.kpi.bad .n{color:var(--bad)}.kpi.ok .n{color:var(--ok)}
+h2{font-size:15px;margin:0 0 12px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar .grow{flex:1}
+input[type=text],input[type=number],input[type=date],input[type=password],select{border:1px solid #C9D2DC;border-radius:7px;padding:8px 10px;background:#fff;min-width:0}
+input:focus,select:focus{outline:2px solid #9EC3EA;border-color:var(--info)}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:7px;padding:8px 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:var(--navy2)}
+.btn.sec{background:#fff;color:var(--navy)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1B2430}
+.btn.danger{background:#fff;border-color:var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);background:#FAFBFC}
+td{padding:9px 10px;border-bottom:1px solid #EEF1F4;vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:#F7FAFD}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+.c-DISPONIBLE{background:var(--ok-soft);color:var(--ok)}
+.c-APARTADO,.c-ACTIVO{background:var(--info-soft);color:var(--info)}
+.c-PAGADO{background:var(--warn-soft);color:var(--warn)}
+.c-VENDIDO,.c-ENTREGADO,.c-CERRADO{background:var(--gray-soft);color:#4A5563}
+.c-VENCIDO{background:var(--bad-soft);color:var(--bad)}
+.c-PENDIENTE{background:var(--warn-soft);color:var(--warn)}.c-RECIBIDA{background:var(--ok-soft);color:var(--ok)}
+.muted{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);font-weight:600}
+label.f input,label.f select{color:var(--ink);font-weight:400}
+.hint{font-size:12px;color:var(--muted);font-weight:400}
+.err{font-size:12.5px;color:var(--bad);font-weight:600}
+.lock{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;background:#F4F5F7;border:1px dashed #C9D2DC;border-radius:7px;padding:7px 10px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.sum div{background:#F7F9FB;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.sum b{display:block;font-size:18px;margin-top:3px}
+.prog{height:10px;background:#E8EDF2;border-radius:6px;overflow:hidden}
+.prog span{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--gold))}
+.toast{position:fixed;right:24px;bottom:24px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.2);display:none;max-width:380px;z-index:50}
+.toast.show{display:block}
+.modal{position:fixed;inset:0;background:rgba(20,28,40,.45);display:none;align-items:center;justify-content:center;z-index:40}
+.modal.show{display:flex}
+.boleta{background:#fff;width:520px;border-radius:10px;padding:22px 26px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.boleta .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--gold);padding-bottom:10px;margin-bottom:10px}
+.boleta .hd b{font-size:17px;color:var(--navy)}
+.boleta table td{padding:5px 4px;border:0}
+.boleta .tot td{border-top:1px solid var(--line);font-weight:700}
+.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--navy),#16263D)}
+.login .box{background:#fff;width:380px;border-radius:12px;padding:30px 30px 24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.login h1{margin:0;font-size:24px;color:var(--navy)}.login h1 span{color:var(--gold)}
+.demo{font-size:11px;color:#8FA3BC;text-align:center;margin-top:12px}
+.cart td{padding:7px 8px}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.tl div{position:relative;margin-bottom:10px}
+.tl div:before{content:"";position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.grid2,.grid3,.sum{grid-template-columns:1fr}}
+@media print{.side,.top,.bar,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="modal" id="modal"><div id="modalBody"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ---------- Datos de demostración (ficticios) ---------- */
+const HOY = new Date(2026, 11, 3); // 3 de diciembre de 2026 (fecha fija para la demostración)
+const USERS = {propietario:{nombre:"Propietario", ini:"P", perfil:"Propietario"}, ventas:{nombre:"Persona de ventas", ini:"V", perfil:"Ventas"}};
+let S = {
+  user:null,
+  proveedores:[
+    {id:1,nombre:"Proveedor oro México",pais:"México",tipo:"ORO"},
+    {id:2,nombre:"Proveedor oro Panamá",pais:"Panamá",tipo:"ORO"},
+    {id:3,nombre:"SG Platería",pais:"Costa Rica",tipo:"PLATA"},
+    {id:4,nombre:"Joyapack",pais:"Costa Rica",tipo:"EMPAQUE"}],
+  productos:[
+    {cod:"OR-0001",desc:"Cadena cartier 45 cm",mat:"Oro 10 k",peso:4.2,costo:92400,precio:135000,cant:1,estado:"DISPONIBLE"},
+    {cod:"OR-0002",desc:"Anillo solitario talla 7",mat:"Oro 10 k",peso:2.1,costo:46200,precio:68000,cant:1,estado:"APARTADO"},
+    {cod:"OR-0003",desc:"Aretes argolla mediana",mat:"Oro 10 k",peso:1.8,costo:39600,precio:58000,cant:1,estado:"DISPONIBLE"},
+    {cod:"OR-0004",desc:"Pulsera tejido italiano",mat:"Oro 10 k",peso:5.6,costo:123200,precio:160000,cant:1,estado:"PAGADO"},
+    {cod:"OR-0005",desc:"Dije corazón",mat:"Oro 10 k",peso:1.2,costo:26400,precio:39000,cant:0,estado:"VENDIDO"},
+    {cod:"OR-0006",desc:"Anillo de compromiso",mat:"Oro 10 k",peso:3.0,costo:66000,precio:120000,cant:1,estado:"APARTADO"},
+    {cod:"OR-0007",desc:"Anillo con circonia",mat:"Oro 10 k",peso:3.4,costo:74800,precio:100000,cant:1,estado:"APARTADO"},
+    {cod:"OR-0008",desc:"Aretes de perla",mat:"Oro 10 k",peso:1.5,costo:33000,precio:45000,cant:1,estado:"APARTADO"},
+    {cod:"OR-0009",desc:"Esclava grabable",mat:"Oro 10 k",peso:6.1,costo:134200,precio:175000,cant:1,estado:"DISPONIBLE"},
+    {cod:"PL-0001",desc:"Cadena 50 cm",mat:"Plata 925",peso:8.5,costo:9500,precio:18000,cant:1,estado:"DISPONIBLE"},
+    {cod:"PL-0002",desc:"Aretes con piedra",mat:"Plata 925",peso:3.2,costo:6200,precio:12500,cant:1,estado:"DISPONIBLE"},
+    {cod:"PL-0003",desc:"Anillo ajustable",mat:"Plata 925",peso:2.6,costo:5400,precio:11000,cant:1,estado:"DISPONIBLE"},
+    {cod:"EM-0001",desc:"Caja para anillo",mat:"Empaque",peso:null,costo:450,precio:0,cant:24,estado:"DISPONIBLE"}],
+  compras:[
+    {num:"C-0031",prov:1,fecha:"2026-11-15",estado:"RECIBIDA",lineas:[{cod:"OR-0007",desc:"Anillo con circonia",mat:"Oro 10 k",gr:3.4,ppg:22000,costo:74800}]},
+    {num:"C-0032",prov:3,fecha:"2026-11-20",estado:"RECIBIDA",lineas:[{cod:"PL-0003",desc:"Anillo ajustable",mat:"Plata 925",gr:2.6,ppg:2077,costo:5400}]},
+    {num:"C-0033",prov:4,fecha:"2026-12-02",estado:"PENDIENTE",lineas:[{cod:"EM-0001",desc:"Caja para anillo (24 u)",mat:"Empaque",gr:null,ppg:null,costo:10800}]}],
+  ventas:[{num:"V-000120",fecha:"2026-12-01",items:[{cod:"OR-0005",precio:39000}],total:39000,user:"Persona de ventas"}],
+  apartados:[
+    {num:"AP-000045",cliente:"Cliente de ejemplo 01",tel:"0000-0000",cod:"OR-0007",precio:100000,inicio:"2026-11-05",limOrig:"2027-02-05",lim:"2027-02-05",estado:"ACTIVO",
+     abonos:[{op:"A-0201",f:"2026-11-05",m:25000,u:"Persona de ventas"},{op:"A-0219",f:"2026-11-20",m:30000,u:"Persona de ventas"}],prorrogas:[]},
+    {num:"AP-000047",cliente:"Cliente de ejemplo 02",tel:"0000-0000",cod:"OR-0002",precio:68000,inicio:"2026-11-25",limOrig:"2027-02-25",lim:"2027-02-25",estado:"ACTIVO",
+     abonos:[{op:"A-0227",f:"2026-11-25",m:17000,u:"Persona de ventas"}],prorrogas:[]},
+    {num:"AP-000043",cliente:"Cliente de ejemplo 03",tel:"0000-0000",cod:"OR-0008",precio:45000,inicio:"2026-09-08",limOrig:"2026-12-08",lim:"2026-12-08",estado:"ACTIVO",
+     abonos:[{op:"A-0150",f:"2026-09-08",m:11250},{op:"A-0188",f:"2026-10-30",m:18750}].map(a=>({...a,u:"Propietario"})),prorrogas:[]},
+    {num:"AP-000041",cliente:"Cliente de ejemplo 04",tel:"0000-0000",cod:"OR-0004",precio:160000,inicio:"2026-08-28",limOrig:"2026-11-28",lim:"2026-11-28",estado:"PAGADO",
+     abonos:[{op:"A-0131",f:"2026-08-28",m:40000},{op:"A-0170",f:"2026-10-02",m:60000},{op:"A-0214",f:"2026-11-18",m:60000}].map(a=>({...a,u:"Persona de ventas"})),prorrogas:[]},
+    {num:"AP-000038",cliente:"Cliente de ejemplo 05",tel:"0000-0000",cod:"OR-0006",precio:120000,inicio:"2026-08-20",limOrig:"2026-11-20",lim:"2026-11-20",estado:"VENCIDO",
+     abonos:[{op:"A-0122",f:"2026-08-20",m:30000,u:"Propietario"}],prorrogas:[]}],
+  bitacora:[
+    {f:"2026-12-02 09:14",u:"Propietario",a:"Registró compra C-0033 (pendiente de recepción)"},
+    {f:"2026-12-01 16:40",u:"Persona de ventas",a:"Registró venta V-000120 y entregó OR-0005"},
+    {f:"2026-12-01 00:05",u:"Sistema",a:"Marcó AP-000038 como VENCIDO"}],
+  seq:{ap:48,ab:240,v:121,c:34,op:1}
+};
+const ESTADO_TXT = {DISPONIBLE:"Disponible",APARTADO:"Apartado",PAGADO:"Pagado pendiente de entrega",VENDIDO:"Vendido",ACTIVO:"Activo",VENCIDO:"Vencido",ENTREGADO:"Entregado",CERRADO:"Cerrado por resolución",PENDIENTE:"Pendiente",RECIBIDA:"Recibida"};
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const crc = n => "₡" + Math.round(n).toLocaleString("es-CR").replace(/,/g," ");
+const d2 = s => { const [y,m,d] = s.split("-"); return `${d}/${m}/${y}`; };
+const iso = dt => dt.toISOString().slice(0,10);
+const chip = e => `<span class="chip c-${e}">${ESTADO_TXT[e]||e}</span>`;
+const prod = c => S.productos.find(p=>p.cod===c);
+const abonado = a => a.abonos.reduce((s,x)=>s+x.m,0);
+const saldo = a => a.precio - abonado(a);
+const dias = s => Math.round((new Date(s+"T00:00:00") - HOY)/86400000);
+const own = () => S.user==="propietario";
+function sumarMeses(s, n){ const [y,m,d]=s.split("-").map(Number); const t=new Date(y,m-1+n,1); const ult=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(); t.setDate(Math.min(d,ult)); return iso(new Date(t.getTime()-t.getTimezoneOffset()*60000)); }
+function log(a){ const n=new Date(); S.bitacora.unshift({f:`${iso(HOY)} ${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}`,u:USERS[S.user].nombre,a}); }
+function toast(t){ const el=$("#toast"); el.innerHTML=t; el.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>el.classList.remove("show"),3800); }
+function closeModal(){ $("#modal").classList.remove("show"); }
+function go(h){ location.hash=h; }
+function marcarVencidos(){ S.apartados.forEach(a=>{ if(a.estado==="ACTIVO" && dias(a.lim)<0 && saldo(a)>0){ a.estado="VENCIDO"; } }); }
+
+/* ---------- Ruteo ---------- */
+function parse(){ const h=location.hash.replace(/^#/,"")||"/login"; const [path,q]=h.split("?"); const p=new URLSearchParams(q||""); return {path, q:p}; }
+window.addEventListener("hashchange", render);
+function render(){
+  const {path,q} = parse();
+  if(q.get("rol")) S.user = q.get("rol");
+  if(path==="/login"){ return renderLogin(); }
+  if(!S.user) S.user="propietario";
+  marcarVencidos();
+  const seg = path.split("/").filter(Boolean);
+  let title="", body="";
+  if(seg[0]==="inicio"){ title="Inicio"; body=vInicio(); }
+  else if(seg[0]==="inventario"){ title="Inventario"; body=vInventario(q); }
+  else if(seg[0]==="compras" && seg[1]==="nueva"){ title="Nueva compra"; body=vNuevaCompra(q); }
+  else if(seg[0]==="compras"){ title="Compras"; body=vCompras(); }
+  else if(seg[0]==="ventas" && seg[1]==="nueva"){ title="Nueva venta directa"; body=vNuevaVenta(q); }
+  else if(seg[0]==="ventas"){ title="Ventas"; body=vVentas(); }
+  else if(seg[0]==="apartados" && seg[1]==="nuevo"){ title="Nuevo apartado"; body=vNuevoApartado(q); }
+  else if(seg[0]==="apartados" && seg[1]){ title="Apartado "+seg[1]; body=vApartado(seg[1]); }
+  else if(seg[0]==="apartados"){ title="Apartados"; body=vApartados(q); }
+  else if(seg[0]==="historial"){ title="Historial de movimientos"; body=own()?vHistorial():vSinPermiso(); }
+  else { go("/inicio"); return; }
+  $("#root").innerHTML = shell(seg[0], title, body);
+  after[seg.join("/")] && after[seg.join("/")](q);
+  (after[seg[0]+"/*"]||(()=>{}))(seg[1], q);
+  if(q.get("boleta")) verBoleta(q.get("boleta"), q.get("tipo")||"APARTADO");
+}
+const after = {};
+function shell(active, title, body){
+  const L=(h,ico,t,k)=>`<a href="#/${h}" class="${active===k?"on":""}"><span class="ico">${ico}</span>${t}</a>`;
+  const u=USERS[S.user];
+  return `<div class="app"><aside class="side"><div class="brand"><b>Joya<span>Control</span></b><small>Joyería Quiros Mercado</small></div>
+  <nav class="nav">${L("inicio","⌂","Inicio","inicio")}<div class="sec">Inventario y compras</div>${L("inventario","◆","Inventario","inventario")}${L("compras","⇣","Compras","compras")}
+  <div class="sec">Ventas</div>${L("ventas","₡","Ventas directas","ventas")}<div class="sec">Apartados</div>${L("apartados","⧗","Apartados y abonos","apartados")}
+  ${own()?`<div class="sec">Control</div>${L("historial","☰","Historial","historial")}`:""}</nav>
+  <div class="foot">Prototipo navegable · Fase 2<br>Datos de demostración ficticios</div></aside>
+  <section class="main"><header class="top"><h1>${title}</h1><div class="who"><span class="role ${own()?"own":""}">${u.perfil}</span><div class="avatar">${u.ini}</div>
+  <a class="btn sec sm" href="#/login">Salir</a></div></header><div class="content">${body}</div></section></div>`;
+}
+
+/* ---------- Pantallas ---------- */
+function renderLogin(){
+  S.user=null;
+  $("#root").innerHTML = `<div class="login"><div class="box"><h1>Joya<span>Control</span></h1>
+  <p class="muted" style="margin:4px 0 20px">Joyería Quiros Mercado · Mercado Municipal de Alajuela</p>
+  <label class="f">Usuario<select id="lu"><option value="propietario">propietario</option><option value="ventas">ventas</option></select></label><br>
+  <label class="f">Contraseña<input type="password" id="lp" value="demo1234"></label>
+  <p class="hint">Cuenta individual por persona. Tras 5 intentos fallidos la cuenta se bloquea 10 minutos.</p>
+  <button class="btn" style="width:100%;justify-content:center;margin-top:6px" onclick="S.user=$('#lu').value;log('Inició sesión');go('/inicio')">Ingresar</button>
+  <div class="demo">Prototipo de la Fase 2 – Análisis de Sistemas II, UPI</div></div></div>`;
+}
+function vSinPermiso(){ return `<div class="card empty">🔒 Esta función solo está disponible para el perfil Propietario.</div>`; }
+
+function vInicio(){
+  const disp=S.productos.filter(p=>p.estado==="DISPONIBLE"&&p.mat!=="Empaque").length;
+  const act=S.apartados.filter(a=>a.estado==="ACTIVO");
+  const prox=act.filter(a=>dias(a.lim)<=7);
+  const venc=S.apartados.filter(a=>a.estado==="VENCIDO");
+  const pag=S.apartados.filter(a=>a.estado==="PAGADO");
+  const fila=a=>`<tr class="click" onclick="go('/apartados/${a.num}')"><td><b>${a.num}</b></td><td>${a.cliente}</td><td>${prod(a.cod).desc}</td><td class="num">${crc(saldo(a))}</td><td>${d2(a.lim)}</td><td>${chip(a.estado)}</td></tr>`;
+  return `<div class="row">
+   <div class="card kpi ok"><div class="l">Piezas disponibles</div><div class="n">${disp}</div></div>
+   <div class="card kpi"><div class="l">Apartados activos</div><div class="n">${act.length}</div></div>
+   <div class="card kpi warn"><div class="l">Vencen en 7 días o menos</div><div class="n">${prox.length}</div></div>
+   <div class="card kpi bad"><div class="l">Apartados vencidos</div><div class="n">${venc.length}</div></div></div><br>
+   <div class="grid2"><div class="card"><h2>Requieren seguimiento</h2><table><tr><th>Apartado</th><th>Cliente</th><th>Pieza</th><th class="num">Saldo</th><th>Límite</th><th>Estado</th></tr>
+   ${[...venc,...prox].map(fila).join("")||`<tr><td colspan=6 class="empty">Sin pendientes</td></tr>`}</table></div>
+   <div class="card"><h2>Pagados pendientes de entrega</h2><table><tr><th>Apartado</th><th>Cliente</th><th>Pieza</th><th class="num">Saldo</th><th>Límite</th><th>Estado</th></tr>
+   ${pag.map(fila).join("")||`<tr><td colspan=6 class="empty">Ninguno</td></tr>`}</table>
+   <div class="row" style="margin-top:16px"><a class="btn" href="#/ventas/nueva">₡ Nueva venta</a><a class="btn gold" href="#/apartados/nuevo">⧗ Nuevo apartado</a>${own()?`<a class="btn sec" href="#/compras/nueva">⇣ Registrar compra</a>`:""}</div></div></div>`;
+}
+
+function vInventario(q){
+  const f=q.get("estado")||"";
+  return `<div class="card"><div class="bar"><input type="text" id="iq" class="grow" placeholder="Buscar por código o descripción…" oninput="filtrarInv()">
+  <select id="im" onchange="filtrarInv()"><option value="">Todos los materiales</option><option>Oro 10 k</option><option>Plata 925</option><option>Empaque</option></select>
+  <select id="ie" onchange="filtrarInv()"><option value="">Todos los estados</option>${["DISPONIBLE","APARTADO","PAGADO","VENDIDO"].map(e=>`<option value="${e}" ${f===e?"selected":""}>${ESTADO_TXT[e]}</option>`).join("")}</select>
+  ${own()?`<a class="btn" href="#/compras/nueva">+ Registrar compra</a>`:""}</div><div id="invt"></div>
+  <p class="hint">${own()?"El costo de adquisición solo es visible para el perfil Propietario.":"🔒 El costo de adquisición no se muestra al perfil Ventas."} Las piezas apartadas siguen en el local, pero no pueden venderse.</p></div>`;
+}
+after["inventario"]=()=>filtrarInv();
+function filtrarInv(){
+  const t=($("#iq")?.value||"").toLowerCase(), m=$("#im")?.value||"", e=$("#ie")?.value||"";
+  const rows=S.productos.filter(p=>(!t||(p.cod+" "+p.desc).toLowerCase().includes(t))&&(!m||p.mat===m)&&(!e||p.estado===e));
+  $("#invt").innerHTML=`<table><tr><th>Código</th><th>Descripción</th><th>Material</th><th class="num">Peso (g)</th>${own()?'<th class="num">Costo</th>':""}<th class="num">Precio</th><th class="num">Existencia</th><th>Estado</th></tr>
+  ${rows.map(p=>`<tr><td><b>${p.cod}</b></td><td>${p.desc}</td><td>${p.mat}</td><td class="num">${p.peso?p.peso.toFixed(2):"—"}</td>${own()?`<td class="num">${crc(p.costo)}</td>`:""}<td class="num">${p.precio?crc(p.precio):"—"}</td><td class="num">${p.cant}</td><td>${chip(p.estado)}</td></tr>`).join("")}</table>`;
+}
+
+function vCompras(){
+  if(!own()) return vSinPermiso();
+  return `<div class="card"><div class="bar"><div class="grow"><h2 style="margin:0">Compras registradas</h2></div><a class="btn" href="#/compras/nueva">+ Nueva compra</a></div>
+  <table><tr><th>Número</th><th>Fecha</th><th>Proveedor</th><th>Detalle</th><th class="num">Costo total</th><th>Estado</th><th></th></tr>
+  ${S.compras.map(c=>`<tr><td><b>${c.num}</b></td><td>${d2(c.fecha)}</td><td>${S.proveedores.find(p=>p.id===c.prov).nombre}</td><td>${c.lineas.map(l=>l.desc+(l.gr?` · ${l.gr} g a ${crc(l.ppg)}/g`:"")).join("<br>")}</td>
+  <td class="num">${crc(c.lineas.reduce((s,l)=>s+l.costo,0))}</td><td>${chip(c.estado)}</td>
+  <td>${c.estado==="PENDIENTE"?`<button class="btn sm" onclick="confirmarRecepcion('${c.num}',this)">Confirmar recepción</button>`:'<span class="muted">✔ Inventario actualizado</span>'}</td></tr>`).join("")}</table>
+  <p class="hint">Confirmar la recepción suma las existencias una sola vez, y volver a confirmar no las duplica.</p></div>`;
+}
+function confirmarRecepcion(num,btn){
+  const c=S.compras.find(x=>x.num===num); if(c.estado!=="PENDIENTE"){ toast("Esta compra ya fue recibida: no se duplican existencias."); return; }
+  btn && (btn.disabled=true);
+  c.estado="RECIBIDA";
+  c.lineas.forEach(l=>{ let p=prod(l.cod); if(p){ p.cant+= l.cod.startsWith("EM")?24:1; if(p.estado==="VENDIDO") p.estado="DISPONIBLE"; } else { S.productos.push({cod:l.cod,desc:l.desc,mat:l.mat,peso:l.gr,costo:l.costo,precio:l.precio||Math.round(l.costo*1.45/500)*500,cant:1,estado:"DISPONIBLE"}); } });
+  log(`Confirmó la recepción de la compra ${num}`); toast(`✔ Recepción de ${num} confirmada. Inventario actualizado.`); render();
+}
+
+let lineasNC=[];
+function vNuevaCompra(q){
+  if(!own()) return vSinPermiso();
+  if(q.get("demo")&&!lineasNC.length) lineasNC=[{cod:"OR-0010",desc:"Cadena tejido lazo 50 cm",mat:"Oro 10 k",gr:5.3,ppg:22000,precio:165000}];
+  return `<div class="grid2" style="grid-template-columns:1.25fr 1fr">
+  <div class="card"><h2>1. Datos de la compra</h2><div class="grid2">
+   <label class="f">Proveedor<select id="cp">${S.proveedores.map(p=>`<option value="${p.id}">${p.nombre} (${p.tipo.toLowerCase()})</option>`).join("")}</select></label>
+   <label class="f">Fecha de compra<input type="date" id="cf" value="${iso(HOY)}"></label></div><br>
+   <h2>2. Agregar pieza</h2><div class="grid3">
+   <label class="f">Código<input type="text" id="lc" value="OR-0011"></label>
+   <label class="f">Material<select id="lm" onchange="calcLinea()"><option>Oro 10 k</option><option>Plata 925</option><option>Empaque</option></select></label>
+   <label class="f">Descripción<input type="text" id="ld" value="Anillo sello"></label>
+   <label class="f">Peso (gramos)<input type="number" id="lg" step="0.01" value="3.80" oninput="calcLinea()"></label>
+   <label class="f">Precio por gramo (₡)<input type="number" id="lpg" value="22000" oninput="calcLinea()"></label>
+   <label class="f">Precio de venta (₡)<input type="number" id="lpv" value="118000"></label></div>
+   <p>Costo de la pieza: <b id="lcost">—</b> <span class="hint">(peso × precio por gramo, sin agregar margen automático)</span></p>
+   <div id="lerr" class="err"></div>
+   <button class="btn sec" onclick="agregarLinea()">+ Agregar a la compra</button></div>
+  <div class="card"><h2>3. Detalle de la compra</h2><div id="ncdet"></div>
+   <div class="row" style="margin-top:14px"><button class="btn sec" onclick="guardarCompra(false)">Guardar como pendiente</button><button class="btn" onclick="guardarCompra(true)">Guardar y confirmar recepción</button></div>
+   <p class="hint">Una compra pendiente no modifica el inventario hasta confirmar la recepción.</p></div></div>`;
+}
+after["compras/nueva"]=()=>{ calcLinea(); pintarNC(); };
+function calcLinea(){ const g=+$("#lg").value, p=+$("#lpg").value; $("#lcost").textContent=(g>0&&p>0)?crc(g*p):"dato no disponible"; }
+function agregarLinea(){
+  const l={cod:$("#lc").value.trim().toUpperCase(),desc:$("#ld").value.trim(),mat:$("#lm").value,gr:+$("#lg").value,ppg:+$("#lpg").value,precio:+$("#lpv").value};
+  if(!l.cod||!l.desc) return $("#lerr").textContent="Indique el código y la descripción.";
+  if(prod(l.cod)||lineasNC.some(x=>x.cod===l.cod)) return $("#lerr").textContent=`El código ${l.cod} ya existe. Use un código único.`;
+  if(l.mat!=="Empaque"&&!(l.gr>0)) return $("#lerr").textContent="El peso debe ser mayor que cero.";
+  $("#lerr").textContent=""; lineasNC.push(l); pintarNC();
+}
+function pintarNC(){
+  const t=lineasNC.reduce((s,l)=>s+(l.gr*l.ppg||0),0);
+  $("#ncdet").innerHTML=lineasNC.length?`<table class="cart"><tr><th>Código</th><th>Pieza</th><th class="num">Gramos</th><th class="num">Costo</th><th></th></tr>${lineasNC.map((l,i)=>`<tr><td>${l.cod}</td><td>${l.desc}<br><span class="hint">${l.mat}</span></td><td class="num">${l.gr||"—"}</td><td class="num">${crc(l.gr*l.ppg||0)}</td><td><button class="btn danger sm" onclick="lineasNC.splice(${i},1);pintarNC()">✕</button></td></tr>`).join("")}
+  <tr><td colspan=3><b>Total</b></td><td class="num"><b>${crc(t)}</b></td><td></td></tr></table>`:`<div class="empty">Aún no hay piezas en esta compra.</div>`;
+}
+function guardarCompra(conf){
+  if(!lineasNC.length) return toast("Agregue al menos una pieza.");
+  const num="C-00"+S.seq.c++;
+  S.compras.unshift({num,prov:+$("#cp").value,fecha:$("#cf").value,estado:"PENDIENTE",lineas:lineasNC.map(l=>({...l,costo:Math.round(l.gr*l.ppg||0)}))});
+  lineasNC=[]; log(`Registró la compra ${num}`);
+  if(conf){ confirmarRecepcion(num); } else { toast(`Compra ${num} guardada como pendiente.`); }
+  go("/compras");
+}
+
+let carrito=[];
+function vNuevaVenta(q){
+  if(q.get("demo")&&!carrito.length) carrito=["OR-0003","PL-0001"];
+  return `<div class="grid2" style="grid-template-columns:1.3fr 1fr">
+  <div class="card"><h2>Piezas disponibles</h2><div class="bar"><input type="text" id="vq" class="grow" placeholder="Buscar código o descripción…" oninput="pintarDisp()"></div><div id="vdisp"></div>
+  <p class="hint">Las piezas apartadas o pagadas pendientes de entrega no aparecen: no pueden venderse a otro cliente.</p></div>
+  <div class="card"><h2>Venta actual</h2><div id="vcart"></div>
+  <label class="f" style="margin-top:12px">Cliente (opcional)<input type="text" id="vcli" placeholder="Nombre del cliente"></label>
+  <div class="row" style="margin-top:14px"><button class="btn" id="vbtn" onclick="confirmarVenta(this)">Confirmar venta y entregar</button><button class="btn sec" onclick="carrito=[];pintarCart();pintarDisp()">Cancelar</button></div></div></div>`;
+}
+after["ventas/nueva"]=()=>{ pintarDisp(); pintarCart(); };
+function pintarDisp(){
+  const t=($("#vq")?.value||"").toLowerCase();
+  const r=S.productos.filter(p=>p.estado==="DISPONIBLE"&&p.precio>0&&!carrito.includes(p.cod)&&(!t||(p.cod+" "+p.desc).toLowerCase().includes(t)));
+  $("#vdisp").innerHTML=`<table><tr><th>Código</th><th>Descripción</th><th>Material</th><th class="num">Precio</th><th></th></tr>${r.map(p=>`<tr><td><b>${p.cod}</b></td><td>${p.desc}</td><td>${p.mat}</td><td class="num">${crc(p.precio)}</td><td><button class="btn sec sm" onclick="carrito.push('${p.cod}');pintarCart();pintarDisp()">Agregar</button></td></tr>`).join("")}</table>`;
+}
+function pintarCart(){
+  const t=carrito.reduce((s,c)=>s+prod(c).precio,0);
+  $("#vcart").innerHTML=carrito.length?`<table class="cart"><tr><th>Pieza</th><th class="num">Precio</th><th></th></tr>${carrito.map((c,i)=>`<tr><td><b>${c}</b> · ${prod(c).desc}</td><td class="num">${crc(prod(c).precio)}</td><td><button class="btn danger sm" onclick="carrito.splice(${i},1);pintarCart();pintarDisp()">✕</button></td></tr>`).join("")}<tr><td><b>Total</b></td><td class="num"><b>${crc(t)}</b></td><td></td></tr></table>`:`<div class="empty">Agregue piezas desde la lista.</div>`;
+  $("#vbtn") && ($("#vbtn").disabled=!carrito.length);
+}
+function confirmarVenta(btn){
+  btn.disabled=true;
+  const ocupada=carrito.find(c=>prod(c).estado!=="DISPONIBLE");
+  if(ocupada){ toast(`La pieza ${ocupada} ya no está disponible. La venta no se confirmó.`); btn.disabled=false; return; }
+  const num="V-000"+S.seq.v++, total=carrito.reduce((s,c)=>s+prod(c).precio,0);
+  carrito.forEach(c=>{ const p=prod(c); p.estado="VENDIDO"; p.cant=0; });
+  S.ventas.unshift({num,fecha:iso(HOY),items:carrito.map(c=>({cod:c,precio:prod(c).precio})),total,user:USERS[S.user].nombre,cli:$("#vcli").value});
+  log(`Registró la venta ${num} (${carrito.join(", ")})`); carrito=[];
+  go("/ventas?boleta="+num+"&tipo=VENTA");
+}
+function vVentas(){
+  return `<div class="card"><div class="bar"><div class="grow"><h2 style="margin:0">Ventas directas</h2></div><a class="btn" href="#/ventas/nueva">+ Nueva venta</a></div>
+  <table><tr><th>Número</th><th>Fecha</th><th>Piezas</th><th>Registró</th><th class="num">Total</th><th></th></tr>
+  ${S.ventas.map(v=>`<tr><td><b>${v.num}</b></td><td>${d2(v.fecha)}</td><td>${v.items.map(i=>i.cod+" · "+prod(i.cod).desc).join("<br>")}</td><td>${v.user}</td><td class="num">${crc(v.total)}</td><td><button class="btn sec sm" onclick="verBoleta('${v.num}','VENTA',true)">Reimprimir</button></td></tr>`).join("")}</table></div>`;
+}
+
+function vApartados(q){
+  const f=q.get("estado")||"";
+  const r=S.apartados.filter(a=>!f||a.estado===f);
+  const tab=(e,t)=>`<a class="btn ${f===e?"":"sec"} sm" href="#/apartados${e?"?estado="+e:""}">${t} (${e?S.apartados.filter(a=>a.estado===e).length:S.apartados.length})</a>`;
+  return `<div class="card"><div class="bar">${tab("","Todos")}${tab("ACTIVO","Activos")}${tab("VENCIDO","Vencidos")}${tab("PAGADO","Pagados pendientes de entrega")}${tab("ENTREGADO","Entregados")}<div class="grow"></div><a class="btn gold" href="#/apartados/nuevo">+ Nuevo apartado</a></div>
+  <table><tr><th>Apartado</th><th>Cliente</th><th>Pieza</th><th class="num">Precio</th><th class="num">Abonado</th><th class="num">Saldo</th><th>Fecha límite</th><th>Estado</th></tr>
+  ${r.map(a=>{const dd=dias(a.lim);return `<tr class="click" onclick="go('/apartados/${a.num}')"><td><b>${a.num}</b></td><td>${a.cliente}</td><td>${a.cod} · ${prod(a.cod).desc}</td><td class="num">${crc(a.precio)}</td><td class="num">${crc(abonado(a))}</td><td class="num"><b>${crc(saldo(a))}</b></td>
+  <td>${d2(a.lim)} ${a.estado==="ACTIVO"&&dd<=7?`<span class="chip c-PAGADO">vence en ${dd} días</span>`:""}</td><td>${chip(a.estado)}</td></tr>`}).join("")}</table></div>`;
+}
+
+function vNuevoApartado(q){
+  const disp=S.productos.filter(p=>p.estado==="DISPONIBLE"&&p.precio>0);
+  const demo=q.get("demo");
+  return `<div class="grid2" style="grid-template-columns:1.2fr 1fr"><div class="card">
+  <h2>Cliente</h2><div class="grid2"><label class="f">Nombre completo<input type="text" id="nc" value="${demo?"Cliente de ejemplo 06":""}"></label><label class="f">Teléfono<input type="text" id="nt" value="${demo?"0000-0000":""}"></label></div>
+  <label style="display:flex;gap:8px;margin:10px 0 16px;font-size:13px"><input type="checkbox" id="nk" ${demo?"checked":""}> El cliente autoriza guardar su nombre y teléfono para dar seguimiento al apartado (Ley 8968).</label>
+  <h2>Pieza</h2><label class="f">Pieza disponible<select id="np" onchange="calcAp()">${disp.map(p=>`<option value="${p.cod}" ${p.cod==="OR-0009"?"selected":""}>${p.cod} · ${p.desc} · ${crc(p.precio)}</option>`).join("")}</select></label><br>
+  <div class="grid3"><label class="f">Fecha de inicio<input type="date" id="ni" value="${iso(HOY)}" onchange="calcAp()"></label>
+  <label class="f">Abono inicial (₡)<input type="number" id="na" oninput="calcAp(true)"><span class="hint" id="nah"></span></label>
+  <label class="f">Fecha límite<input type="date" id="nl" readonly><span class="hint">Inicio + 3 meses</span></label></div>
+  <div id="nerr" class="err" style="margin-top:8px"></div></div>
+  <div class="card"><h2>Resumen del apartado</h2><div id="nres"></div>
+  <button class="btn gold" style="margin-top:14px" onclick="crearApartado(this)">Confirmar apartado e imprimir boleta</button>
+  <p class="hint">Al confirmar, la pieza pasa a «Apartado» y deja de estar disponible para la venta.</p></div></div>`;
+}
+after["apartados/nuevo"]=()=>calcAp();
+function calcAp(manual){
+  const p=prod($("#np").value); const min=Math.round(p.precio*0.25);
+  if(!manual) $("#na").value=min;
+  $("#nah").textContent="Mínimo sugerido: 25 % = "+crc(min);
+  $("#nl").value=sumarMeses($("#ni").value,3);
+  const a=+$("#na").value;
+  $("#nres").innerHTML=`<div class="sum" style="grid-template-columns:1fr 1fr"><div>Precio acordado<b>${crc(p.precio)}</b></div><div>Abono inicial<b>${crc(a||0)}</b></div><div>Saldo pendiente<b>${crc(p.precio-(a||0))}</b></div><div>Fecha límite<b>${d2($("#nl").value)}</b></div></div>`;
+}
+function crearApartado(btn){
+  const p=prod($("#np").value), a=+$("#na").value, nom=$("#nc").value.trim(), tel=$("#nt").value.trim();
+  const e=!nom||!tel?"Indique el nombre y el teléfono del cliente.":!$("#nk").checked?"Se requiere el consentimiento del cliente para guardar sus datos.":!(a>0)?"El abono inicial debe ser mayor que cero.":a<Math.round(p.precio*0.25)?"El abono inicial no puede ser menor al 25 %.":a>p.precio?"El abono no puede superar el precio.":p.estado!=="DISPONIBLE"?"La pieza ya no está disponible.":"";
+  if(e){ $("#nerr").textContent=e; return; }
+  btn.disabled=true;
+  const num="AP-0000"+S.seq.ap++;
+  S.apartados.unshift({num,cliente:nom,tel,cod:p.cod,precio:p.precio,inicio:$("#ni").value,limOrig:$("#nl").value,lim:$("#nl").value,estado:a===p.precio?"PAGADO":"ACTIVO",abonos:[{op:"A-0"+S.seq.ab++,f:$("#ni").value,m:a,u:USERS[S.user].nombre}],prorrogas:[]});
+  p.estado=a===p.precio?"PAGADO":"APARTADO";
+  log(`Creó el apartado ${num} para ${p.cod} con abono inicial de ${crc(a)}`);
+  go(`/apartados/${num}?boleta=${num}&tipo=APARTADO`);
+}
+
+function vApartado(num){
+  const a=S.apartados.find(x=>x.num===num); if(!a) return `<div class="card empty">No existe el apartado ${num}.</div>`;
+  const p=prod(a.cod), pct=Math.round(abonado(a)/a.precio*100), dd=dias(a.lim);
+  const puedeAbonar=["ACTIVO"].includes(a.estado);
+  const pr = own() ? `<div class="grid2"><label class="f">Nueva fecha límite<input type="date" id="pf" value="${sumarMeses(a.lim>iso(HOY)?a.lim:iso(HOY),1)}"></label><label class="f">Motivo<input type="text" id="pm" placeholder="Acuerdo con el cliente"></label></div>
+     <button class="btn sec" style="margin-top:10px" onclick="prorroga('${a.num}')" ${["ACTIVO","VENCIDO"].includes(a.estado)?"":"disabled"}>Autorizar prórroga</button>`
+     : `<div class="lock">🔒 Solo el perfil Propietario puede autorizar prórrogas.</div>`;
+  const res = a.estado==="VENCIDO" ? (own()? `<div class="card" style="border-color:#F2B8B5;background:#FFF9F8;margin-top:16px"><h2>Resolver apartado vencido</h2>
+     <div class="grid2"><label class="f">Decisión<select id="rd"><option value="LIBERAR">Liberar la pieza (vuelve a Disponible)</option><option value="OTRO">Otro acuerdo con el cliente</option></select></label>
+     <label class="f">Tratamiento de los fondos abonados<input type="text" id="rf" placeholder="Describa lo acordado"></label></div>
+     <button class="btn danger" style="margin-top:10px" onclick="resolver('${a.num}')">Registrar resolución</button><p class="hint">El sistema no aplica sanciones automáticas: conserva los pagos y documenta la decisión.</p></div>`
+     : `<div class="lock" style="margin-top:16px">🔒 Apartado vencido: debe resolverlo el propietario.</div>`) : "";
+  return `<div class="row" style="align-items:flex-start">
+  <div style="flex:1.5;min-width:420px"><div class="card"><div class="bar"><div class="grow"><h2 style="margin:0">${a.num} · ${a.cliente} <span class="muted" style="font-weight:400">(${a.tel})</span></h2></div>${chip(a.estado)}</div>
+   <div>${p.cod} · ${p.desc} · ${p.mat}${p.peso?` · ${p.peso} g`:""}</div>
+   <div class="sum"><div>Precio acordado<b>${crc(a.precio)}</b></div><div>Total abonado<b>${crc(abonado(a))}</b></div><div>Saldo<b style="color:${saldo(a)?"var(--bad)":"var(--ok)"}">${crc(saldo(a))}</b></div><div>Fecha límite<b>${d2(a.lim)}</b><span class="hint">${a.estado==="ACTIVO"?(dd>=0?`faltan ${dd} días`:""):a.estado==="VENCIDO"?`vencido hace ${-dd} días`:""}</span></div></div>
+   <div class="prog"><span style="width:${pct}%"></span></div><p class="hint">${pct} % pagado · inicio ${d2(a.inicio)} · límite original ${d2(a.limOrig)}</p>
+   <h2 style="margin-top:16px">Abonos</h2><table><tr><th>Operación</th><th>Fecha</th><th>Recibió</th><th class="num">Monto</th><th></th></tr>
+   ${a.abonos.map(x=>`<tr><td>${x.op}</td><td>${d2(x.f)}</td><td>${x.u}</td><td class="num">${crc(x.m)}</td><td><button class="btn sec sm" onclick="verBoleta('${a.num}','ABONO',true,'${x.op}')">Boleta</button></td></tr>`).join("")}</table>
+   ${a.prorrogas.length?`<h2 style="margin-top:16px">Prórrogas</h2><div class="tl">${a.prorrogas.map(x=>`<div>${d2(x.ant)} → <b>${d2(x.nueva)}</b> · ${x.motivo} <span class="hint">(${x.u})</span></div>`).join("")}</div>`:""}
+  </div>${res}</div>
+  <div style="flex:1;min-width:320px">
+   <div class="card"><h2>Registrar abono</h2><label class="f">Monto (₡)<input type="number" id="am" placeholder="Saldo: ${crc(saldo(a))}" ${puedeAbonar?"":"disabled"}></label>
+   <div id="aerr" class="err" style="margin:6px 0"></div>
+   <button class="btn" id="abtn" onclick="abonar('${a.num}',this)" ${puedeAbonar?"":"disabled"}>Registrar abono e imprimir boleta</button>
+   <p class="hint">${puedeAbonar?"Se rechazan montos en cero, negativos o mayores al saldo. Un doble clic no duplica el pago.":a.estado==="VENCIDO"?"Apartado vencido: requiere prórroga o resolución del propietario.":"No admite más abonos."}</p></div><br>
+   <div class="card"><h2>Entrega de la pieza</h2>
+   ${a.estado==="PAGADO"?`<p>El apartado está pagado. Registre la entrega cuando el cliente retire la pieza.</p><button class="btn gold" onclick="entregar('${a.num}',this)">Registrar entrega</button>`
+     :a.estado==="ENTREGADO"?`<p>✔ Entregado el ${d2(a.entrega)}.</p>`:`<div class="lock">La entrega se habilita cuando el saldo llega a ₡0 (RFC-001).</div>`}</div><br>
+   <div class="card"><h2>Prórroga</h2>${pr}</div><br>
+   <button class="btn sec" onclick="verBoleta('${a.num}','APARTADO',true)">Reimprimir boleta del apartado</button>
+  </div></div>`;
+}
+function abonar(num,btn){
+  const a=S.apartados.find(x=>x.num===num), m=+$("#am").value;
+  const e=!(m>0)?"Ingrese un monto mayor que cero.":m>saldo(a)?`El monto supera el saldo pendiente (${crc(saldo(a))}).`:"";
+  if(e){ $("#aerr").textContent=e; return; }
+  if(btn.dataset.busy) return; btn.dataset.busy=1; btn.disabled=true; // evita doble registro
+  const op="A-0"+S.seq.ab++;
+  a.abonos.push({op,f:iso(HOY),m,u:USERS[S.user].nombre});
+  if(saldo(a)===0){ a.estado="PAGADO"; prod(a.cod).estado="PAGADO"; }
+  log(`Registró el abono ${op} de ${crc(m)} en ${num}`);
+  toast(saldo(a)===0?`✔ Abono registrado. ${num} quedó PAGADO pendiente de entrega.`:`✔ Abono registrado. Nuevo saldo: ${crc(saldo(a))}`);
+  go(`/apartados/${num}?boleta=${num}&tipo=ABONO`);
+}
+function entregar(num,btn){
+  btn.disabled=true; const a=S.apartados.find(x=>x.num===num); if(a.estado!=="PAGADO") return;
+  a.estado="ENTREGADO"; a.entrega=iso(HOY); const p=prod(a.cod); p.estado="VENDIDO"; p.cant=0;
+  log(`Registró la entrega de ${p.cod} del apartado ${num}`); toast("✔ Entrega registrada. La pieza se descontó del inventario."); go(`/apartados/${num}?boleta=${num}&tipo=ENTREGA`);
+}
+function prorroga(num){
+  const a=S.apartados.find(x=>x.num===num), f=$("#pf").value, m=$("#pm").value.trim();
+  if(!m) return toast("Indique el motivo de la prórroga.");
+  if(f<=a.lim) return toast("La nueva fecha debe ser posterior a la fecha límite vigente.");
+  a.prorrogas.push({ant:a.lim,nueva:f,motivo:m,u:USERS[S.user].nombre}); a.lim=f; if(a.estado==="VENCIDO"&&dias(f)>=0) a.estado="ACTIVO";
+  log(`Autorizó prórroga de ${num} hasta ${d2(f)}: ${m}`); toast("✔ Prórroga registrada. Se conserva la fecha anterior."); render();
+}
+function resolver(num){
+  const a=S.apartados.find(x=>x.num===num), f=$("#rf").value.trim(); if(!f) return toast("Describa el tratamiento de los fondos.");
+  a.estado="CERRADO"; if($("#rd").value==="LIBERAR"){ prod(a.cod).estado="DISPONIBLE"; }
+  log(`Resolvió el apartado vencido ${num}: ${$("#rd").selectedOptions[0].text}. Fondos: ${f}`); toast("✔ Resolución registrada. Pagos e historial conservados."); render();
+}
+
+function vHistorial(){
+  return `<div class="card"><div class="bar"><input type="text" class="grow" placeholder="Filtrar por usuario, operación o producto…" oninput="[...document.querySelectorAll('#ht tr.r')].forEach(r=>r.style.display=r.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')"></div>
+  <table id="ht"><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th></tr>${S.bitacora.map(b=>`<tr class="r"><td>${b.f.split(" ").map((x,i)=>i?x:d2(x)).join(" ")}</td><td>${b.u}</td><td>${b.a}</td></tr>`).join("")}</table>
+  <p class="hint">El historial no puede editarse ni borrarse desde la aplicación.</p></div>`;
+}
+
+function verBoleta(num,tipo,reimp,op){
+  let html="";
+  const head=(t,n)=>`<div class="hd"><div><b>Joyería Quiros Mercado</b><div class="hint">Local 191, Mercado Municipal de Alajuela</div></div><div style="text-align:right"><b>${t}</b><div class="hint">N.º ${n}</div><div class="hint">${d2(iso(HOY))}${reimp?" · REIMPRESIÓN":""}</div></div></div>`;
+  if(tipo==="VENTA"){ const v=S.ventas.find(x=>x.num===num);
+    html=head("COMPROBANTE DE VENTA",num)+`<table>${v.items.map(i=>`<tr><td>${i.cod} · ${prod(i.cod).desc}</td><td class="num">${crc(i.precio)}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="num">${crc(v.total)}</td></tr></table><p class="hint">Atendió: ${v.user}</p>`;
+  } else { const a=S.apartados.find(x=>x.num===num), p=prod(a.cod);
+    const ult=op?a.abonos.find(x=>x.op===op):a.abonos[a.abonos.length-1];
+    const t={APARTADO:"BOLETA DE APARTADO",ABONO:"BOLETA DE ABONO",ENTREGA:"COMPROBANTE DE ENTREGA"}[tipo];
+    html=head(t,tipo==="ABONO"?ult.op:num)+`<p style="margin:4px 0 10px">Cliente: <b>${a.cliente}</b> · Tel. ${a.tel}<br>Apartado: <b>${a.num}</b></p>
+    <table><tr><td>Pieza</td><td class="num">${p.cod} · ${p.desc}</td></tr><tr><td>Precio total</td><td class="num">${crc(a.precio)}</td></tr>
+    ${tipo!=="ENTREGA"?`<tr><td>${tipo==="APARTADO"?"Abono inicial":"Abono recibido"}</td><td class="num">${crc(tipo==="APARTADO"?a.abonos[0].m:ult.m)}</td></tr>`:""}
+    <tr><td>Total abonado</td><td class="num">${crc(abonado(a))}</td></tr><tr class="tot"><td>Saldo pendiente</td><td class="num">${crc(saldo(a))}</td></tr>
+    <tr><td>Fecha límite</td><td class="num">${d2(a.lim)}</td></tr></table>
+    <p class="hint">${tipo==="ENTREGA"?"Recibí conforme: ______________________":"Plazo estándar de tres meses. Las prórrogas requieren autorización del propietario."}</p>`;
+  }
+  $("#modalBody").innerHTML=`<div class="boleta">${html}<div class="row noprint" style="justify-content:flex-end;margin-top:12px"><span class="hint" style="margin-right:auto">Copia cliente + copia negocio</span><button class="btn sec" onclick="window.print()">Imprimir / PDF</button><button class="btn" onclick="closeModal()">Cerrar</button></div></div>`;
+  $("#modal").classList.add("show");
+  if(reimp) log(`Reimprimió ${tipo.toLowerCase()} ${num} (sin crear operación)`);
+}
+render();
+</script>
+</body>
+</html>
